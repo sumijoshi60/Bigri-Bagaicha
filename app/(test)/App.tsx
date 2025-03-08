@@ -6,19 +6,19 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 const App = () => {
   const router = useRouter();
   const [vegetables, setVegetables] = useState([]);
+  const [vendorName, setVendorName] = useState('');
+  const [vendorImage, setVendorImage] = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch data from the API
     fetchVegetables();
+    fetchVendorDetails();
   }, []);
 
   const fetchVegetables = async () => {
     try {
-      // You can replace this with the actual API endpoint
       const response = await fetch('http://192.168.137.215:3000/api/crops-get/67cbc52aa7625831ac0d3f3f');
       const data = await response.json();
-      
       if (data.success) {
         setVegetables(data.data);
       } else {
@@ -28,6 +28,21 @@ const App = () => {
       console.error('Error fetching vegetables:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchVendorDetails = async () => {
+    try {
+      const response = await fetch('http://192.168.137.215:3000/api/vendor-get/67cbd2b2949771f22e87e08d');
+      const data = await response.json();
+      if (data.success) {
+        setVendorName(data.data.vendorName);
+        setVendorImage(data.data.profileImage); // Assuming 'profileImage' contains the image URL
+      } else {
+        console.error('Failed to fetch vendor details:', data.message);
+      }
+    } catch (error) {
+      console.error('Error fetching vendor details:', error);
     }
   };
 
@@ -96,9 +111,9 @@ const App = () => {
           <View style={styles.header}>
             <TouchableOpacity onPress={() => router.push('/profile')}>
               <View style={styles.profileContainer}>
-                <View style={styles.profileImage} />
+                <View style={styles.profileImage}><Image source={{ uri: vendorImage }} style={styles.profileImage} resizeMode="cover" /></View>
                 <View style={styles.profileInfo}>
-                  <Text style={styles.profileName}>Raj Kiran</Text>
+                  <Text style={styles.profileName}>{vendorName || 'Loading...'}</Text>
                   <Text style={styles.profileId}>ID: 123456</Text>
                 </View>
               </View>

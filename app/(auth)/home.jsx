@@ -66,7 +66,7 @@ const home = () => {
               style={styles.secondaryButton}
               onPress={() => router.push("/(auth)/loginVendor")}
             >
-              <Text style={styles.secondaryButtonText}>AS VENDER</Text>
+              <Text style={styles.secondaryButtonText}>AS VENDOR</Text>
             </TouchableOpacity>
           </View>
         </LinearGradient>

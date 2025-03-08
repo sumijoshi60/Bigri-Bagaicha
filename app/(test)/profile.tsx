@@ -5,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 
 const VendorDetailsPage = () => {
+  
   const router = useRouter();
   const params = useLocalSearchParams();
   const vendorId = params.id;
@@ -16,18 +17,37 @@ const VendorDetailsPage = () => {
   useEffect(() => {
     const fetchVendorDetails = async () => {
       try {
-     
-        const response = await fetch(`http://192.168.137.215:3000/api/vendor-get/${vendorId || '67cbd2b2949771f22e87e08d'}`);
+        setLoading(true);
+        
+        // Add timeout to the fetch request
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+        
+        const response = await fetch(
+          `http://192.168.137.215:3000/api/vendor-get/${vendorId || '67cbd2b2949771f22e87e08d'}`,
+          { signal: controller.signal }
+        );
+        
+        clearTimeout(timeoutId);
+        
+        if (!response.ok) {
+          throw new Error(`Server responded with status: ${response.status}`);
+        }
+        
         const result = await response.json();
         
         if (result.success) {
           setVendor(result.data);
         } else {
-          setError('Failed to fetch vendor details');
+          setError(result.message || 'Failed to fetch vendor details');
         }
       } catch (err) {
-        setError('Error connecting to server');
-        console.error(err);
+        if (err.name === 'AbortError') {
+          setError('Request timed out. Please check your connection.');
+        } else {
+          setError(`Error: ${err.message}`);
+        }
+        console.error('Fetch error:', err);
       } finally {
         setLoading(false);
       }
