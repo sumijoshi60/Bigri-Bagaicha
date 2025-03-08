@@ -1,10 +1,391 @@
-import { View, Text } from 'react-native'
-import React from 'react'
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
+import { useRouter } from 'expo-router';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
-export default function history() {
+const History = () => {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState('completed');
+  
+  const completedOrders = [
+    {
+      id: 'ORD-001',
+      date: '01 Mar 2025',
+      items: ['Tomatoes (2kg)', 'Potatoes (1kg)', 'Spinach (500g)'],
+      total: 'Rs320',
+      status: 'Delivered',
+      vendorName: 'Fresh Farm Vegetables'
+    },
+    {
+      id: 'ORD-002',
+      date: '25 Feb 2025',
+      items: ['Onions (3kg)', 'Carrots (1kg)'],
+      total: 'Rs180',
+      status: 'Delivered',
+      vendorName: 'Organic Garden'
+    },
+    {
+      id: 'ORD-003',
+      date: '18 Feb 2025',
+      items: ['Cucumber (4pcs)', 'Cauliflower (1pc)', 'Broccoli (500g)'],
+      total: 'Rs290',
+      status: 'Delivered',
+      vendorName: 'Green Harvest'
+    },
+    {
+      id: 'ORD-004',
+      date: '10 Feb 2025',
+      items: ['Bell Peppers (500g)', 'Green Beans (500g)'],
+      total: 'Rs150',
+      status: 'Cancelled',
+      vendorName: 'Village Farmers'
+    }
+  ];
+  
+  const pendingOrders = [
+    {
+      id: 'ORD-005',
+      date: '06 Mar 2025',
+      items: ['Cabbage (1pc)', 'Eggplant (500g)', 'Lady Finger (500g)'],
+      total: 'Rs210',
+      status: 'Processing',
+      vendorName: 'Fresh Farm Vegetables',
+      estimatedDelivery: '09 Mar 2025'
+    },
+    {
+      id: 'ORD-006',
+      date: '05 Mar 2025',
+      items: ['Sweet Potato (1kg)', 'Bitter Gourd (500g)'],
+      total: 'Rs170',
+      status: 'Shipped',
+      vendorName: 'Organic Garden',
+      estimatedDelivery: '08 Mar 2025'
+    }
+  ];
+  
+  const renderOrderItem = (order, isPending) => (
+    <TouchableOpacity 
+      key={order.id} 
+      style={styles.orderItem}
+      onPress={() => router.push(`/orderdetails/${order.id}`)}
+    >
+      <View style={styles.orderHeader}>
+        <View>
+          <Text style={styles.orderId}>{order.id}</Text>
+          <Text style={styles.orderDate}>{order.date}</Text>
+        </View>
+        <View>
+          <Text 
+            style={[
+              styles.orderStatus, 
+              order.status === 'Delivered' ? styles.statusDelivered : 
+              order.status === 'Cancelled' ? styles.statusCancelled :
+              order.status === 'Shipped' ? styles.statusShipped :
+              styles.statusProcessing
+            ]}
+          >
+            {order.status}
+          </Text>
+        </View>
+      </View>
+      
+      <View style={styles.orderContent}>
+        <View style={styles.orderImagePlaceholder} />
+        <View style={styles.orderDetails}>
+          <Text style={styles.vendorName}>{order.vendorName}</Text>
+          <Text style={styles.itemsList}>
+            {order.items.slice(0, 2).join(', ')}
+            {order.items.length > 2 ? ` +${order.items.length - 2} more` : ''}
+          </Text>
+          {isPending && (
+            <Text style={styles.estimatedDelivery}>
+              Est. delivery: {order.estimatedDelivery}
+            </Text>
+          )}
+          <Text style={styles.orderTotal}>{order.total}</Text>
+        </View>
+      </View>
+      
+      <View style={styles.orderFooter}>
+        {!isPending && order.status === 'Delivered' && (
+          <TouchableOpacity style={styles.reorderButton}>
+            <Text style={styles.reorderButtonText}>Reorder</Text>
+          </TouchableOpacity>
+        )}
+        {!isPending && (
+          <TouchableOpacity style={styles.reviewButton}>
+            <Text style={styles.reviewButtonText}>
+              {order.status === 'Delivered' ? 'Leave Review' : 'View Details'}
+            </Text>
+          </TouchableOpacity>
+        )}
+        {isPending && (
+          <TouchableOpacity style={styles.trackButton}>
+            <Text style={styles.trackButtonText}>Track Order</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+    </TouchableOpacity>
+  );
+  
   return (
-    <View>
-      <Text>History</Text>
-    </View>
-  )
-}
+    <SafeAreaProvider >
+      <SafeAreaView style={{flex:1}} >
+        <View style={styles.container} >
+          <View style={styles.header}>
+            <TouchableOpacity onPress={() => router.back()}>
+              <View style={styles.backButton}>
+                <Text style={styles.backButtonText}>←</Text>
+              </View>
+            </TouchableOpacity>
+            <Text style={styles.headerTitle}>My Orders</Text>
+            <View style={{width: 36}} />
+          </View>
+          
+          <View style={styles.tabContainer}>
+            <TouchableOpacity 
+              style={[styles.tabButton, activeTab === 'completed' && styles.activeTabButton]}
+              onPress={() => setActiveTab('completed')}
+            >
+              <Text style={[styles.tabText, activeTab === 'completed' && styles.activeTabText]}>
+                Completed
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity 
+              style={[styles.tabButton, activeTab === 'pending' && styles.activeTabButton]}
+              onPress={() => setActiveTab('pending')}
+            >
+              <Text style={[styles.tabText, activeTab === 'pending' && styles.activeTabText]}>
+                Pending
+              </Text>
+            </TouchableOpacity>
+          </View>
+          
+          <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollView}>
+            {activeTab === 'completed' ? (
+              completedOrders.length > 0 ? (
+                completedOrders.map(order => renderOrderItem(order, false))
+              ) : (
+                <View style={styles.emptyState}>
+                  <View style={styles.emptyStateIcon} />
+                  <Text style={styles.emptyStateText}>No completed orders yet</Text>
+                </View>
+              )
+            ) : (
+              pendingOrders.length > 0 ? (
+                pendingOrders.map(order => renderOrderItem(order, true))
+              ) : (
+                <View style={styles.emptyState}>
+                  <View style={styles.emptyStateIcon} />
+                  <Text style={styles.emptyStateText}>No pending orders</Text>
+                </View>
+              )
+            )}
+          </ScrollView>
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#f2f8f2',
+    padding: 16,
+    
+  
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  backButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'white',
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 2,
+  },
+  backButtonText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  tabContainer: {
+    flexDirection: 'row',
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 4,
+    marginBottom: 20,
+    elevation: 2,
+  },
+  tabButton: {
+    flex: 1,
+    paddingVertical: 12,
+    alignItems: 'center',
+    borderRadius: 14,
+  },
+  activeTabButton: {
+    backgroundColor: '#4CD964',
+  },
+  tabText: {
+    fontWeight: 'bold',
+    color: '#888',
+  },
+  activeTabText: {
+    color: 'white',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  orderItem: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 15,
+    marginBottom: 15,
+    elevation: 2,
+  },
+  orderHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+    paddingBottom: 10,
+    marginBottom: 10,
+  },
+  orderId: {
+    fontWeight: 'bold',
+    fontSize: 14,
+  },
+  orderDate: {
+    fontSize: 12,
+    color: '#888',
+    marginTop: 2,
+  },
+  orderStatus: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  statusDelivered: {
+    backgroundColor: '#E8F5E9',
+    color: '#4CD964',
+  },
+  statusCancelled: {
+    backgroundColor: '#FFEBEE',
+    color: '#FF5252',
+  },
+  statusProcessing: {
+    backgroundColor: '#FFF8E1',
+    color: '#FFC107',
+  },
+  statusShipped: {
+    backgroundColor: '#E3F2FD',
+    color: '#2196F3',
+  },
+  orderContent: {
+    flexDirection: 'row',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+    marginBottom: 15,
+  },
+  orderImagePlaceholder: {
+    width: 60,
+    height: 60,
+    borderRadius: 8,
+    backgroundColor: '#E8F5E9',
+    marginRight: 15,
+  },
+  orderDetails: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  vendorName: {
+    fontWeight: 'bold',
+    fontSize: 14,
+    marginBottom: 4,
+  },
+  itemsList: {
+    fontSize: 12,
+    color: '#666',
+    marginBottom: 4,
+  },
+  estimatedDelivery: {
+    fontSize: 12,
+    color: '#4CD964',
+    marginBottom: 4,
+  },
+  orderTotal: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#4CD964',
+  },
+  orderFooter: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+  },
+  reorderButton: {
+    backgroundColor: '#E8F5E9',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    marginRight: 10,
+  },
+  reorderButtonText: {
+    color: '#4CD964',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+  reviewButton: {
+    backgroundColor: '#4CD964',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+  },
+  reviewButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+  trackButton: {
+    backgroundColor: '#4CD964',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+  },
+  trackButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: 12,
+  },
+  emptyState: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 40,
+  },
+  emptyStateIcon: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#E8F5E9',
+    marginBottom: 16,
+  },
+  emptyStateText: {
+    fontSize: 16,
+    color: '#888',
+    textAlign: 'center',
+  },
+});
+
+export default History;
