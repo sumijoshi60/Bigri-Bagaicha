@@ -1,115 +1,153 @@
-// This file: app/(auth)/register.jsx
-import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, TextInput, Image, SafeAreaView } from 'react-native';
-import { useRouter } from 'expo-router';
+import React, { useState, useEffect } from "react";
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  TextInput,
+  ImageBackground,
+  SafeAreaView,
+  StatusBar,
+} from "react-native";
+import { useRouter } from "expo-router";
+import * as Font from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
+import { LinearGradient } from "expo-linear-gradient";
 
-const register = () => {
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+SplashScreen.preventAutoHideAsync();
+
+const loadFonts = async () => {
+  await Font.loadAsync({
+    "Poppins-Bold": require("../../assets/fonts/Montserrat-Bold.ttf"),
+    "Poppins-Regular": require("../../assets/fonts/Montserrat-Regular.ttf"),
+  });
+};
+
+const registerFarmer = () => {
+  const [name, setName] = useState("");
+  const [address, setAddress] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const router = useRouter();
+  const [fontsLoaded, setFontsLoaded] = useState(false);
+
+  useEffect(() => {
+    loadFonts().then(() => {
+      setFontsLoaded(true);
+      SplashScreen.hideAsync();
+    });
+  }, []);
+
+  if (!fontsLoaded) {
+    return null;
+  }
 
   return (
     <SafeAreaView style={styles.container}>
-      <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-        <Text style={styles.backButtonText}>←</Text>
-      </TouchableOpacity>
-      
-      <View style={styles.content}>
-        <Text style={styles.registerTitle}>Register</Text>
-        <Text style={styles.registerSubtitle}>Create your account as Farmer</Text>
-        
-        <View style={styles.formContainer}>
-          <View style={styles.inputContainer}>
-            {/* <Image
-              source={require('../../assets/user-icon.png')}
-              style={styles.inputIcon}
-            /> */}
-            <TextInput
-              style={styles.input}
-              placeholder="Name"
-              placeholderTextColor="#666"
-              value={username}
-              onChangeText={setUsername}
-            />
-          </View>
-          
-          <View style={styles.inputContainer}>
-            {/* <Image
-              source={require('../../assets/email-icon.png')}
-              style={styles.inputIcon}
-            /> */}
-            <TextInput
-              style={styles.input}
-              placeholder="Address"
-              placeholderTextColor="#666"
-              keyboardType="email-address"
-              value={email}
-              onChangeText={setEmail}
-            />
-          </View>
-          <View style={styles.inputContainer}>
-            {/* <Image
-              source={require('../../assets/email-icon.png')}
-              style={styles.inputIcon}
-            /> */}
-            <TextInput
-              style={styles.input}
-              placeholder="Phone Number"
-              placeholderTextColor="#666"
-              keyboardType="email-address"
-              value={email}
-              onChangeText={setEmail}
-            />
-          </View>
-          
-          <View style={styles.inputContainer}>
-            {/* <Image
-              source={require('../../assets/lock-icon.png')}
-              style={styles.inputIcon}
-            /> */}
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              placeholderTextColor="#666"
-              secureTextEntry
-              value={password}
-              onChangeText={setPassword}
-            />
-          </View>
-          
-          <View style={styles.inputContainer}>
-            {/* <Image
-              source={require('../../assets/lock-icon.png')}
-              style={styles.inputIcon}
-            /> */}
-            <TextInput
-              style={styles.input}
-              placeholder="Confirm password"
-              placeholderTextColor="#666"
-              secureTextEntry
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-            />
-          </View>
-          
-          <Text style={styles.termsText}>
-            By registering you are agreeing to our Terms of use and Privacy Policy
-          </Text>
-        </View>
-        
-        <TouchableOpacity style={styles.primaryButton}>
-          <Text style={styles.primaryButtonText}>REGISTER</Text>
-        </TouchableOpacity>
-        
-        <View style={styles.accountToggleContainer}>
-          <Text style={styles.accountToggleText}>Already have an account? </Text>
-          <TouchableOpacity onPress={() => router.push('/(auth)/loginFarmer')}>
-            <Text style={styles.accountToggleLink}>Login</Text>
+      <StatusBar barStyle="light-content" />
+      <ImageBackground
+        source={require("../../assets/images/wheat2.png")}
+        style={styles.background}
+        resizeMode="cover"
+      >
+        <LinearGradient
+          colors={["rgba(255, 232, 182, 0.6)", "rgba(60, 51, 99, 0.8)"]}
+          style={styles.gradient}
+        >
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
+            <Text style={styles.backButtonText}>←</Text>
           </TouchableOpacity>
-        </View>
-      </View>
+
+          <View style={styles.content}>
+            <View style={styles.headerContainer}>
+              <Text style={styles.title}>Register</Text>
+              <Text style={styles.subtitle}>Create your account as Farmer</Text>
+            </View>
+
+            <View style={styles.formContainer}>
+              <View style={styles.inputContainer}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Name"
+                  placeholderTextColor="#666"
+                  value={name}
+                  onChangeText={setName}
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Address"
+                  placeholderTextColor="#666"
+                  value={address}
+                  onChangeText={setAddress}
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Phone Number"
+                  placeholderTextColor="#666"
+                  keyboardType="phone-pad"
+                  value={phoneNumber}
+                  onChangeText={setPhoneNumber}
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Password"
+                  placeholderTextColor="#666"
+                  secureTextEntry
+                  value={password}
+                  onChangeText={setPassword}
+                />
+              </View>
+
+              <View style={styles.inputContainer}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Confirm Password"
+                  placeholderTextColor="#666"
+                  secureTextEntry
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                />
+              </View>
+
+              <Text style={styles.termsText}>
+                By registering you are agreeing to our Terms of use and Privacy
+                Policy
+              </Text>
+
+              <TouchableOpacity
+                style={styles.registerButton}
+                onPress={() => router.push("/(auth)/loginFarmer")}
+              >
+                <Text style={styles.registerButtonText}>REGISTER</Text>
+              </TouchableOpacity>
+
+              <View style={styles.accountToggleContainer}>
+                <Text style={styles.accountToggleText}>
+                  Already have an account?{" "}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => router.push("/(auth)/loginFarmer")}
+                >
+                  <Text style={styles.accountToggleLink}>Login</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </LinearGradient>
+      </ImageBackground>
     </SafeAreaView>
   );
 };
@@ -117,100 +155,116 @@ const register = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFE8B6',
+  },
+  background: {
+    flex: 1,
+    width: "100%",
+  },
+  gradient: {
+    flex: 1,
   },
   backButton: {
-    position: 'absolute',
+    position: "absolute",
     top: 50,
     left: 20,
     zIndex: 10,
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#3C3363',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(60, 51, 99, 0.6)",
+    justifyContent: "center",
+    alignItems: "center",
   },
   backButtonText: {
-    paddingBottom:10,
     fontSize: 20,
-    color: '#fff',
+    color: "#fff",
   },
   content: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 30,
+    paddingHorizontal: 24,
+    paddingTop: 80,
+    paddingBottom: 40,
+    justifyContent: "center",
   },
-  registerTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#000',
-    marginBottom: 5,
-    marginTop: 50,
-  },
-  registerSubtitle: {
-    fontSize: 14,
-    color: '#000',
+  headerContainer: {
+    alignItems: "center",
     marginBottom: 30,
+  },
+  title: {
+    fontSize: 32,
+    fontWeight: "bold",
+    color: "white",
+    textAlign: "center",
+    fontFamily: "Poppins-Bold",
+    marginBottom: 10,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: "white",
+    textAlign: "center",
+    fontFamily: "Poppins-Regular",
+    opacity: 0.9,
   },
   formContainer: {
-    width: '100%',
-    marginBottom: 30,
+    backgroundColor: "white",
+    borderRadius: 16,
+    padding: 24,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-    borderRadius: 5,
-    marginBottom: 15,
+    backgroundColor: "#f5f5f5",
+    borderRadius: 8,
+    marginBottom: 16,
     height: 50,
     paddingHorizontal: 15,
-  },
-  inputIcon: {
-    width: 20,
-    height: 20,
-    marginRight: 10,
+    justifyContent: "center",
   },
   input: {
     flex: 1,
-    color: '#333',
+    color: "#333",
     fontSize: 16,
+    fontFamily: "Poppins-Regular",
   },
   termsText: {
-    color: '#000',
+    color: "#666",
     fontSize: 12,
-    textAlign: 'center',
-    marginTop: 10,
+    textAlign: "center",
+    marginBottom: 20,
+    fontFamily: "Poppins-Regular",
   },
-  primaryButton: {
-    backgroundColor: '#3C3363',
-    width: '100%',
+  registerButton: {
+    backgroundColor: "#3C3363",
+    borderRadius: 25,
     height: 50,
-    borderRadius: 5,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 15,
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 20,
   },
-  primaryButtonText: {
-    color: '#fff',
+  registerButtonText: {
+    color: "white",
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: "bold",
+    fontFamily: "Poppins-Bold",
   },
   accountToggleContainer: {
-    flexDirection: 'row',
-    marginTop: 15,
+    flexDirection: "row",
+    justifyContent: "center",
   },
   accountToggleText: {
-    color: '#000',
+    color: "#666",
     fontSize: 14,
+    fontFamily: "Poppins-Regular",
   },
   accountToggleLink: {
-    color: '#000',
+    color: "#3C3363",
     fontSize: 14,
-    fontWeight: 'bold',
-    textDecorationLine: 'underline',
+    fontWeight: "bold",
+    fontFamily: "Poppins-Bold",
   },
 });
 
-export default register;
+export default registerFarmer;

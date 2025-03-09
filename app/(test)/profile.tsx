@@ -165,18 +165,11 @@ const VendorDetailsPage = () => {
               
               <View style={styles.contactItem}>
                 <View style={styles.menuIconGreen} />
-                <Text style={styles.contactLabel}>ID:</Text>
-                <Text style={styles.contactValue}>{vendor.id || 'N/A'}</Text>
+                <Text style={styles.contactLabel}>Pan: </Text>
+                <Text style={styles.contactValue}>67532/789</Text>
               </View>
               
-              <View style={styles.actionButtonsContainer}>
-                <TouchableOpacity style={styles.actionButton} onPress={handleCall}>
-                  <Text style={styles.actionButtonText}>Call Vendor</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[styles.actionButton, {backgroundColor: '#4a80f5'}]} onPress={handleDirections}>
-                  <Text style={styles.actionButtonText}>Get Directions</Text>
-                </TouchableOpacity>
-              </View>
+             
             </View>
             
             {vendor.location && (

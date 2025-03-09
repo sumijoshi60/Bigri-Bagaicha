@@ -1,67 +1,74 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Image, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 const History = () => {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('completed');
+  const [completedOrders, setCompletedOrders] = useState([]);
+  const [pendingOrders, setPendingOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   
-  const completedOrders = [
-    {
-      id: 'ORD-001',
-      date: '01 Mar 2025',
-      items: ['Tomatoes (2kg)', 'Potatoes (1kg)', 'Spinach (500g)'],
-      total: 'Rs320',
-      status: 'Delivered',
-      vendorName: 'Fresh Farm Vegetables'
-    },
-    {
-      id: 'ORD-002',
-      date: '25 Feb 2025',
-      items: ['Onions (3kg)', 'Carrots (1kg)'],
-      total: 'Rs180',
-      status: 'Delivered',
-      vendorName: 'Organic Garden'
-    },
-    {
-      id: 'ORD-003',
-      date: '18 Feb 2025',
-      items: ['Cucumber (4pcs)', 'Cauliflower (1pc)', 'Broccoli (500g)'],
-      total: 'Rs290',
-      status: 'Delivered',
-      vendorName: 'Green Harvest'
-    },
-    {
-      id: 'ORD-004',
-      date: '10 Feb 2025',
-      items: ['Bell Peppers (500g)', 'Green Beans (500g)'],
-      total: 'Rs150',
-      status: 'Cancelled',
-      vendorName: 'Village Farmers'
-    }
-  ];
+  // Fetch orders from API
+  useEffect(() => {
+    fetchOrders();
+  }, []);
   
-  const pendingOrders = [
-    {
-      id: 'ORD-005',
-      date: '06 Mar 2025',
-      items: ['Cabbage (1pc)', 'Eggplant (500g)', 'Lady Finger (500g)'],
-      total: 'Rs210',
-      status: 'Processing',
-      vendorName: 'Fresh Farm Vegetables',
-      estimatedDelivery: '09 Mar 2025'
-    },
-    {
-      id: 'ORD-006',
-      date: '05 Mar 2025',
-      items: ['Sweet Potato (1kg)', 'Bitter Gourd (500g)'],
-      total: 'Rs170',
-      status: 'Shipped',
-      vendorName: 'Organic Garden',
-      estimatedDelivery: '08 Mar 2025'
+  const fetchOrders = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('http://192.168.137.215:3000/api/orders-by-vendor/67cbd2b2949771f22e87e08d');
+      const data = await response.json();
+      
+      if (data.success) {
+        processOrders(data.data);
+      } else {
+        setError('Failed to fetch orders');
+      }
+    } catch (err) {
+      setError('Network error occurred');
+      console.error(err);
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
+  
+  const processOrders = (orders) => {
+    const processed = orders.map(order => ({
+      id: order._id,
+      date: formatDate(order.createdAt),
+      quantity: order.quantity,
+      price: order.finalPrice,
+      total: `Rs${(order.totalCost )}`,
+      status: capitalizeFirstLetter(order.status),
+      vendorName: 'Raichand Thakur', // You would need to fetch vendor name
+      estimatedDelivery: formatDate(order.deliveryDate)
+    }));
+    
+    setPendingOrders(processed.filter(order => 
+      order.status.toLowerCase() === 'pending'
+    ));
+    
+    setCompletedOrders(processed.filter(order => 
+      order.status.toLowerCase() === 'delivered' || 
+      order.status.toLowerCase() === 'cancelled'
+    ));
+  };
+  
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-GB', {
+      day: '2-digit', 
+      month: 'short', 
+      year: 'numeric'
+    });
+  };
+  
+  const capitalizeFirstLetter = (string) => {
+    return string.charAt(0).toUpperCase() + string.slice(1);
+  };
   
   const renderOrderItem = (order, isPending) => (
     <TouchableOpacity 
@@ -71,7 +78,7 @@ const History = () => {
     >
       <View style={styles.orderHeader}>
         <View>
-          <Text style={styles.orderId}>{order.id}</Text>
+          <Text style={styles.orderId}>{order.id.substring(0, 10)}...</Text>
           <Text style={styles.orderDate}>{order.date}</Text>
         </View>
         <View>
@@ -93,10 +100,8 @@ const History = () => {
         <View style={styles.orderImagePlaceholder} />
         <View style={styles.orderDetails}>
           <Text style={styles.vendorName}>{order.vendorName}</Text>
-          <Text style={styles.itemsList}>
-            {order.items.slice(0, 2).join(', ')}
-            {order.items.length > 2 ? ` +${order.items.length - 2} more` : ''}
-          </Text>
+          <Text style={styles.Quantity}>Quantity: {order.quantity}kg</Text>
+          <Text style={styles.Quantity}>Price: {order.price}kg</Text>
           {isPending && (
             <Text style={styles.estimatedDelivery}>
               Est. delivery: {order.estimatedDelivery}
@@ -129,9 +134,9 @@ const History = () => {
   );
   
   return (
-    <SafeAreaProvider >
-      <SafeAreaView style={{flex:1}} >
-        <View style={styles.container} >
+    <SafeAreaProvider>
+      <SafeAreaView style={{flex:1}}>
+        <View style={styles.container}>
           <View style={styles.header}>
             <TouchableOpacity onPress={() => router.back()}>
               <View style={styles.backButton}>
@@ -161,27 +166,41 @@ const History = () => {
             </TouchableOpacity>
           </View>
           
-          <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollView}>
-            {activeTab === 'completed' ? (
-              completedOrders.length > 0 ? (
-                completedOrders.map(order => renderOrderItem(order, false))
+          {loading ? (
+            <View style={styles.loaderContainer}>
+              <ActivityIndicator size="large" color="#4CD964" />
+              <Text style={styles.loaderText}>Loading orders...</Text>
+            </View>
+          ) : error ? (
+            <View style={styles.errorContainer}>
+              <Text style={styles.errorText}>{error}</Text>
+              <TouchableOpacity style={styles.retryButton} onPress={fetchOrders}>
+                <Text style={styles.retryButtonText}>Retry</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <ScrollView showsVerticalScrollIndicator={false} style={styles.scrollView}>
+              {activeTab === 'completed' ? (
+                completedOrders.length > 0 ? (
+                  completedOrders.map(order => renderOrderItem(order, false))
+                ) : (
+                  <View style={styles.emptyState}>
+                    <View style={styles.emptyStateIcon} />
+                    <Text style={styles.emptyStateText}>No completed orders yet</Text>
+                  </View>
+                )
               ) : (
-                <View style={styles.emptyState}>
-                  <View style={styles.emptyStateIcon} />
-                  <Text style={styles.emptyStateText}>No completed orders yet</Text>
-                </View>
-              )
-            ) : (
-              pendingOrders.length > 0 ? (
-                pendingOrders.map(order => renderOrderItem(order, true))
-              ) : (
-                <View style={styles.emptyState}>
-                  <View style={styles.emptyStateIcon} />
-                  <Text style={styles.emptyStateText}>No pending orders</Text>
-                </View>
-              )
-            )}
-          </ScrollView>
+                pendingOrders.length > 0 ? (
+                  pendingOrders.map(order => renderOrderItem(order, true))
+                ) : (
+                  <View style={styles.emptyState}>
+                    <View style={styles.emptyStateIcon} />
+                    <Text style={styles.emptyStateText}>No pending orders</Text>
+                  </View>
+                )
+              )}
+            </ScrollView>
+          )}
         </View>
       </SafeAreaView>
     </SafeAreaProvider>
@@ -193,8 +212,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f2f8f2',
     padding: 16,
-    
-  
   },
   header: {
     flexDirection: 'row',
@@ -316,6 +333,11 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginBottom: 4,
   },
+  Quantity: {
+    // fontWeight: 'bold',
+    fontSize: 12,
+    marginBottom: 4,
+  },
   itemsList: {
     fontSize: 12,
     color: '#666',
@@ -386,6 +408,37 @@ const styles = StyleSheet.create({
     color: '#888',
     textAlign: 'center',
   },
+  loaderContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loaderText: {
+    marginTop: 10,
+    color: '#666',
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  errorText: {
+    color: '#FF5252',
+    fontSize: 16,
+    marginBottom: 20,
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: '#4CD964',
+    paddingVertical: 10,
+    paddingHorizontal: 20,
+    borderRadius: 16,
+  },
+  retryButtonText: {
+    color: 'white',
+    fontWeight: 'bold',
+  }
 });
 
 export default History;

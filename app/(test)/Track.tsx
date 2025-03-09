@@ -40,13 +40,12 @@ const TrackingPage = () => {
       estimatedDelivery: 'Today, 6:30 PM',
       route: 'Bardiya to Kathmandu',
       items: [
-        { name: 'Fresh Tomatoes', quantity: '2 kg', price: 'Rs160' },
-        { name: 'Green Spinach', quantity: '1 bunch', price: 'Rs45' },
-        { name: 'Red Onions', quantity: '1.5 kg', price: 'Rs60' }
+        { name: 'Organic Tomatoes', quantity: '850 kg', price: 'Rs 32 /kg' },
+ 
       ],
-      subtotal: 'Rs265',
-      deliveryFee: 'Rs40',
-      total: 'Rs305'
+      subtotal: 'Rs 27200',
+      deliveryFee: 'Rs 3000',
+      total: 'Rs 30200'
     },
     {
       orderId: 'ORD-456789',

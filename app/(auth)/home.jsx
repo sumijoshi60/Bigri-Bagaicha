@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   StyleSheet,
   Text,
@@ -6,68 +6,101 @@ import {
   TouchableOpacity,
   ImageBackground,
   SafeAreaView,
+  StatusBar,
+  Image,
 } from "react-native";
-import { useState, useEffect } from "react";
-
 import { useRouter } from "expo-router";
 import * as Font from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
-
 import { LinearGradient } from "expo-linear-gradient";
 
 SplashScreen.preventAutoHideAsync();
+
 const loadFonts = async () => {
   await Font.loadAsync({
     "Poppins-Bold": require("../../assets/fonts/Montserrat-Bold.ttf"),
-
     "Poppins-Regular": require("../../assets/fonts/Montserrat-Regular.ttf"),
   });
 };
-const home = () => {
-  const router = useRouter();
 
+const Home = () => {
+  const router = useRouter();
   const [fontsLoaded, setFontsLoaded] = useState(false);
 
   useEffect(() => {
     loadFonts().then(() => {
       setFontsLoaded(true);
-      SplashScreen.hideAsync(); // Hide splash screen after fonts load
+      SplashScreen.hideAsync();
     });
   }, []);
 
   if (!fontsLoaded) {
-    return null; // Render nothing until fonts are loaded
+    return null;
   }
+
   return (
     <SafeAreaView style={styles.container}>
-      {/* Image on top of purple background */}
+      <StatusBar barStyle="light-content" />
       <ImageBackground
         source={require("../../assets/images/wheat2.png")}
         style={styles.background}
         resizeMode="cover"
       >
-        {/* Gradient overlay (Bottom dark -> Top light) */}
         <LinearGradient
-          colors={["rgba(0, 0, 0, 0)", "rgba(0, 0, 0, 0.7)"]}
+          colors={["rgba(76, 217, 100, 0.6)", "rgba(0, 0, 0, 0.8)"]}
           style={styles.gradient}
         >
           <View style={styles.content}>
-            <Text style={styles.title}>HACKATHON</Text>
-            <Text style={styles.subtitle}>LOREM</Text>
+            {/* <View style={styles.logoContainer}>
+              <Image
+                source={require("../../assets/images/wheat2.png")} // Replace with your actual logo
+                style={styles.logo}
+                resizeMode="contain"
+              />
+            </View> */}
 
-            <TouchableOpacity
-              style={styles.primaryButton}
-              onPress={() => router.push("/(auth)/loginFarmer")}
-            >
-              <Text style={styles.primaryButtonText}>AS FARMER</Text>
-            </TouchableOpacity>
+            <Text style={styles.title}>Bikri Bagaicha</Text>
+            <Text style={styles.subtitle}>
+              Connecting farmers and vendors for a sustainable future
+            </Text>
 
-            <TouchableOpacity
-              style={styles.secondaryButton}
-              onPress={() => router.push("/(auth)/loginVendor")}
-            >
-              <Text style={styles.secondaryButtonText}>AS VENDOR</Text>
-            </TouchableOpacity>
+            <View style={styles.cardsContainer}>
+              <TouchableOpacity
+                style={styles.roleCard}
+                onPress={() => router.push("/(auth)/loginFarmer")}
+              >
+                <View style={styles.iconContainer}>
+                  <View style={styles.iconCircle}>
+                    <Text style={styles.icon}>🌱</Text>
+                  </View>
+                </View>
+                <Text style={styles.cardTitle}>Farmer</Text>
+                <Text style={styles.cardDescription}>
+                  List your produce and connect with vendors
+                </Text>
+                <View style={styles.buttonContainer}>
+                  <Text style={styles.buttonText}>Get Started</Text>
+                </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.roleCard}
+                onPress={() => router.push("/(auth)/loginVendor")}
+              >
+                <View style={styles.iconContainer}>
+                  <View style={styles.iconCircle}>
+                    <Text style={styles.icon}>🛒</Text>
+                  </View>
+                </View>
+                <Text style={styles.cardTitle}>Vendor</Text>
+                <Text style={styles.cardDescription}>
+                  Source fresh produce directly from local farmers
+                </Text>
+                <View style={styles.buttonContainer}>
+                  <Text style={styles.buttonText}>Get Started</Text>
+                </View>
+              </TouchableOpacity>
+            </View>
           </View>
         </LinearGradient>
       </ImageBackground>
@@ -78,7 +111,6 @@ const home = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#fff", // Base color in case image doesn't load
   },
   background: {
     flex: 1,
@@ -86,59 +118,98 @@ const styles = StyleSheet.create({
   },
   gradient: {
     flex: 1,
-    width: "100%",
-    height: "100%",
-    position: "absolute", // Makes sure it overlays the image
   },
   content: {
     flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 60,
+    paddingBottom: 40,
+    justifyContent: "space-between",
+  },
+  logoContainer: {
     alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 30,
+    marginBottom: 20,
+  },
+  logo: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: "white",
   },
   title: {
-    fontSize: 28,
+    fontSize: 32,
     fontWeight: "bold",
-    color: "#fff",
-    marginBottom: 5,
+    color: "white",
+    textAlign: "center",
     fontFamily: "Poppins-Bold",
+    marginBottom: 10,
   },
   subtitle: {
     fontSize: 16,
-    color: "#fff",
-    marginBottom: 50,
+    color: "white",
     textAlign: "center",
-    fontFamily: "times-roman",
+    marginBottom: 20,
+    fontFamily: "Poppins-Regular",
+    opacity: 0.9,
   },
-  primaryButton: {
-    backgroundColor: "#3C3363",
-    width: "100%",
-    height: 50,
-    borderRadius: 5,
-    justifyContent: "center",
+  cardsContainer: {
+    flexDirection: "column",
+    justifyContent: "space-between",
+    // marginBottom: 20,
+    gap: 20,
+  },
+  roleCard: {
+    backgroundColor: "white",
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  iconContainer: {
     alignItems: "center",
     marginBottom: 15,
   },
-  primaryButtonText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
-  },
-  secondaryButton: {
-    backgroundColor: "transparent",
-    width: "100%",
-    height: 50,
-    borderRadius: 5,
+  iconCircle: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: "#E8F5E9",
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: "white",
   },
-  secondaryButtonText: {
-    fontSize: 16,
+  icon: {
+    fontSize: 32,
+  },
+  cardTitle: {
+    fontSize: 20,
     fontWeight: "bold",
+    color: "#333",
+    textAlign: "center",
+    marginBottom: 10,
+    fontFamily: "Poppins-Bold",
+  },
+  cardDescription: {
+    fontSize: 14,
+    color: "#666",
+    textAlign: "center",
+    marginBottom: 20,
+    fontFamily: "Poppins-Regular",
+    lineHeight: 20,
+  },
+  buttonContainer: {
+    backgroundColor: "#4CD964",
+    borderRadius: 25,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  buttonText: {
     color: "white",
+    fontWeight: "bold",
+    fontSize: 16,
   },
 });
 
-export default home;
+export default Home;

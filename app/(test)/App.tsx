@@ -17,7 +17,7 @@ const App = () => {
 
   const fetchVegetables = async () => {
     try {
-      const response = await fetch('http://192.168.137.215:3000/api/crops-get/67cbc52aa7625831ac0d3f3f');
+      const response = await fetch('http://192.168.137.215:3000/api/all-crops');
       const data = await response.json();
       if (data.success) {
         setVegetables(data.data);
@@ -68,6 +68,8 @@ const App = () => {
   };
 
   const renderProductItems = () => {
+    console.log(vegetables.length);
+    
     return vegetables.map((item) => (
       <TouchableOpacity 
         key={item._id} 
@@ -118,10 +120,7 @@ const App = () => {
                 </View>
               </View>
             </TouchableOpacity>
-            <View style={styles.iconContainer}>
-              <View style={styles.squareIcon} />
-              <View style={styles.notificationIcon} />
-            </View>
+            
           </View>
 
           <View style={styles.featuredSection}>

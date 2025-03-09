@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, Image, FlatList, TouchableOpacity, ActivityIndicator, Alert, TextInput } from 'react-native';
+import { View, Text, StyleSheet, Image, FlatList, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,7 +10,6 @@ const VegetableDetail = () => {
   const { id } = useLocalSearchParams();
   const [vegetable, setVegetable] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [quantity, setQuantity] = useState(''); // Initialize as empty string for better input handling
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [vendorName, setVendorName] = useState('');
   const [vendorId, setVendorId] = useState('67cbc52aa7625831ac0d3f3f'); // Updated to match actual farmer ID
@@ -32,8 +31,6 @@ const VegetableDetail = () => {
   useEffect(() => {
     if (vegetable && vegetable.farmerId) {
       fetchVendorDetails(vegetable.farmerId);
-      // Initialize quantity to minQuantity when vegetable data is loaded
-      setQuantity(vegetable.minQuantity.toString());
     }
   }, [vegetable]);
 
@@ -111,52 +108,6 @@ const VegetableDetail = () => {
     };
   };
 
-  const incrementQuantity = () => {
-    // Handle cases where quantity might be a string or empty
-    const currentQuantity = parseInt(quantity, 10) || vegetable.minQuantity;
-    // Make sure we don't exceed the max quantity
-    setQuantity(
-      currentQuantity < vegetable.maxQuantity 
-        ? (currentQuantity + 1).toString() 
-        : vegetable.maxQuantity.toString()
-    );
-  };
-  
-  const decrementQuantity = () => {
-    // Handle cases where quantity might be a string or empty
-    const currentQuantity = parseInt(quantity, 10) || vegetable.minQuantity;
-    // Make sure we don't go below the min quantity
-    setQuantity(
-      currentQuantity > vegetable.minQuantity 
-        ? (currentQuantity - 1).toString() 
-        : vegetable.minQuantity.toString()
-    );
-  };
-
-  const handleQuantityChange = (text) => {
-    // Allow empty string or digits only
-    if (text === '' || /^\d+$/.test(text)) {
-      setQuantity(text);
-    }
-  };
-
-  const validateFinalQuantity = () => {
-    // If quantity is empty string or not a number, reset to minimum
-    if (quantity === '' || isNaN(parseInt(quantity, 10))) {
-      setQuantity(vegetable.minQuantity.toString());
-      return;
-    }
-    
-    const numQuantity = parseInt(quantity, 10);
-    
-    // Ensure quantity is within valid range between minQuantity and maxQuantity
-    if (numQuantity < vegetable.minQuantity) {
-      setQuantity(vegetable.minQuantity.toString());
-    } else if (numQuantity > vegetable.maxQuantity) {
-      setQuantity(vegetable.maxQuantity.toString());
-    }
-  };
-
   const formatDate = (dateString) => {
     try {
       const date = new Date(dateString);
@@ -168,14 +119,10 @@ const VegetableDetail = () => {
   };
 
   const handleAddToCart = () => {
-    // Ensure quantity is valid before adding to cart
-    validateFinalQuantity();
-    const numQuantity = parseInt(quantity, 10);
-    
     // Implementation for adding to cart would go here
     Alert.alert(
       "Added to Cart",
-      `${numQuantity} kg of ${vegetable.name} added to your cart`,
+      `Item added to your cart`,
       [{ text: "OK" }]
     );
   };
@@ -201,9 +148,6 @@ const VegetableDetail = () => {
       </View>
     );
   }
-
-  // Get the current quantity as a number for calculations
-  const currentQuantityNum = parseInt(quantity, 10) || vegetable.minQuantity;
 
   // Create a data array for FlatList that combines all content sections
   const sections = [
@@ -296,7 +240,7 @@ const VegetableDetail = () => {
                 <Ionicons name="person-outline" size={18} color="#4CD964" />
                 <View style={styles.detailText}>
                   <Text style={styles.detailLabel}>Farmer</Text>
-                  <Text style={styles.detailValue}>{vendorName || 'Local Farmer'}</Text>
+                  <Text style={styles.detailValue}>{vendorName}</Text>
                 </View>
               </View>
               
@@ -315,47 +259,6 @@ const VegetableDetail = () => {
             
             <View style={styles.divider} />
 
-            {/* Quantity Selector with Custom Input */}
-            <View style={styles.quantityContainer}>
-              <Text style={styles.sectionTitle}>Quantity</Text>
-              <View style={styles.quantityInputContainer}>
-                <TouchableOpacity 
-                  onPress={decrementQuantity} 
-                  style={styles.quantityButton}
-                  disabled={currentQuantityNum <= vegetable.minQuantity}
-                >
-                  <Text style={[styles.quantityButtonText, currentQuantityNum <= vegetable.minQuantity && styles.disabledText]}>-</Text>
-                </TouchableOpacity>
-                
-                <TextInput
-                  style={styles.quantityInput}
-                  value={quantity}
-                  onChangeText={handleQuantityChange}
-                  onBlur={validateFinalQuantity}
-                  keyboardType="numeric"
-                  maxLength={4}
-                  selectTextOnFocus={true}
-                />
-                <Text style={styles.unitText}>kg</Text>
-                
-                <TouchableOpacity 
-                  onPress={incrementQuantity} 
-                  style={styles.quantityButton}
-                  disabled={currentQuantityNum >= vegetable.maxQuantity}
-                >
-                  <Text style={[styles.quantityButtonText, currentQuantityNum >= vegetable.maxQuantity && styles.disabledText]}>+</Text>
-                </TouchableOpacity>
-              </View>
-              <Text style={styles.quantityLimit}>
-                Required: Minimum {vegetable.minQuantity} kg, Maximum {vegetable.maxQuantity} kg
-              </Text>
-            </View>
-            
-            <View style={styles.totalContainer}>
-              <Text style={styles.totalLabel}>Total Price:</Text>
-              <Text style={styles.totalPrice}>Rs {(vegetable.basePrice * currentQuantityNum).toLocaleString()}</Text>
-            </View>
-
             {/* Videos section if available */}
             {vegetable.videos && vegetable.videos.length > 0 && (
               <View style={styles.videoSection}>
@@ -372,10 +275,12 @@ const VegetableDetail = () => {
     } else if (item.type === 'bidding') {
       return (
         <View style={styles.biddingContainer}>
-          {vegetable && (
+          {vegetable.status == 'open'  && (
             <CropBidding 
               cropId={vegetable._id}
               currentPrice={vegetable.basePrice}
+              minQuantity={vegetable.minQuantity}
+              maxQuantity={vegetable.maxQuantity}
               onBidPlaced={(newBidPrice) => {
                 console.log(`New bid placed: ${newBidPrice}`);
               }}
@@ -399,18 +304,7 @@ const VegetableDetail = () => {
         />
         
         {/* Add to Cart Button */}
-        <View style={styles.bottomContainer}>
-          <TouchableOpacity 
-            style={[styles.addToCartButton, vegetable.status !== 'open' && styles.disabledButton]}
-            disabled={vegetable.status !== 'open'}
-            onPress={handleAddToCart}
-          >
-            <Ionicons name="cart-outline" size={20} color="white" />
-            <Text style={styles.addToCartText}>
-              {vegetable.status === 'open' ? 'Add to Cart' : 'Currently Unavailable'}
-            </Text>
-          </TouchableOpacity>
-        </View>
+       
       </View>
     </SafeAreaView>
   );
@@ -576,72 +470,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     marginBottom: 15,
-  },
-  quantityContainer: {
-    marginBottom: 20,
-  },
-  quantityInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#f8f8f8',
-    borderRadius: 10,
-    padding: 8,
-    marginBottom: 5,
-  },
-  quantityButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'white',
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 2,
-  },
-  quantityButtonText: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#4CD964',
-  },
-  disabledText: {
-    color: '#ccc',
-  },
-  quantityInput: {
-    height: 40,
-    width: 60,
-    backgroundColor: 'white',
-    borderRadius: 8,
-    textAlign: 'center',
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginHorizontal: 10,
-  },
-  unitText: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    marginRight: 10,
-  },
-  quantityLimit: {
-    fontSize: 13,
-    color: '#888',
-    marginTop: 5,
-  },
-  totalContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 10,
-    paddingTop: 20,
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
-  },
-  totalLabel: {
-    fontSize: 16,
-    color: '#888',
-  },
-  totalPrice: {
-    fontSize: 22,
-    fontWeight: 'bold',
-    color: '#4CD964',
   },
   videoSection: {
     marginTop: 24,
